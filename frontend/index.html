@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pokémon Battle</title>
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+
+  <body>
+    <!-- Top bar -->
+    <nav class="navbar navbar-expand-lg sticky-top app-navbar">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+          <span class="brand-dot"></span>
+          <span class="fw-semibold">Pokémon Battle</span>
+        </a>
+
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <span class="badge rounded-pill text-bg-dark-subtle border app-pill">
+            <i class="bi bi-activity me-1"></i>
+            <span id="apiStatus">Status: loading…</span>
+          </span>
+
+          <button id="btnRefreshAll" class="btn btn-sm btn-outline-light">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <!-- Header -->
+      <div class="hero mb-4">
+        <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+          <div class="hero-left">
+            <h1 class="h3 mb-1">Build teams. Simulate battles. Track rounds.</h1>
+            <p class="text-secondary mb-0">
+              Pick your favorites, create a team of six, and battle round by round.
+            </p>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-primary" data-view="pokemonsView">
+              <i class="bi bi-grid-3x3-gap me-1"></i> Pokémons
+            </button>
+            <button class="btn btn-outline-primary" data-view="teamBuilderView">
+              <i class="bi bi-people me-1"></i> Team Builder
+            </button>
+            <button class="btn btn-outline-primary" data-view="teamsView">
+              <i class="bi bi-collection me-1"></i> Teams
+            </button>
+            <button class="btn btn-outline-primary" data-view="battleView">
+              <i class="bi bi-lightning-charge me-1"></i> Battle
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Views -->
+      <section id="pokemonsView" class="view">
+        <div class="card app-card mb-3">
+          <div class="card-body">
+            <div class="d-flex gap-2 flex-wrap align-items-center justify-content-between">
+              <div class="d-flex gap-2 flex-wrap align-items-center">
+                <div class="input-group input-group-sm app-input">
+                  <span class="input-group-text"><i class="bi bi-search"></i></span>
+                  <input
+                    id="pokemonSearch"
+                    class="form-control"
+                    placeholder="Search Pokémon by name…"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <select id="typeFilter" class="form-select form-select-sm app-input">
+                  <option value="">All types</option>
+                </select>
+
+                <button id="btnClearFilters" class="btn btn-sm btn-outline-secondary">
+                  Clear
+                </button>
+              </div>
+
+              <div class="text-secondary small">
+                <span id="pokemonCount">0</span> Pokémons
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pokemonsGrid" class="grid"></div>
+        <div id="pokemonsEmpty" class="empty-state d-none">
+          <div class="empty-icon"><i class="bi bi-inboxes"></i></div>
+          <div class="fw-semibold">No Pokémons found</div>
+          <div class="text-secondary">Try changing search or filters.</div>
+        </div>
+      </section>
+
+      <section id="teamBuilderView" class="view d-none">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card app-card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div>
+                    <div class="fw-semibold">Team Builder</div>
+                    <div class="text-secondary small">
+                      Pick exactly 6. Duplicates allowed.
+                    </div>
+                  </div>
+                  <span class="badge text-bg-primary-subtle border">
+                    <span id="selectedCount">0</span>/6
+                  </span>
+                </div>
+
+                <div id="selectedSlots" class="slots mb-3"></div>
+
+                <div class="mb-3">
+                  <label class="form-label small text-secondary">Team name (optional)</label>
+                  <input
+                    id="teamName"
+                    class="form-control form-control-sm"
+                    placeholder="e.g. Fire Squad"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <div class="d-flex gap-2">
+                  <button id="btnClearSelection" class="btn btn-outline-secondary w-50">
+                    Clear
+                  </button>
+                  <button id="btnCreateTeam" class="btn btn-primary w-50" disabled>
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Create team
+                  </button>
+                </div>
+
+                <hr class="my-3" />
+
+                <div class="small text-secondary">
+                  Tip: Duplicates are allowed — perfect for themed teams.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            <div class="card app-card mb-3">
+              <div class="card-body">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                  <div class="fw-semibold">Pick from Pokémons</div>
+                  <div class="input-group input-group-sm app-input w-50 minw-240">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input
+                      id="builderSearch"
+                      class="form-control"
+                      placeholder="Search to add…"
+                      autocomplete="off"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="builderGrid" class="grid"></div>
+            <div id="builderEmpty" class="empty-state d-none">
+              <div class="empty-icon"><i class="bi bi-inboxes"></i></div>
+              <div class="fw-semibold">No Pokémons available</div>
+              <div class="text-secondary">Refresh and try again.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="teamsView" class="view d-none">
+        <div class="card app-card mb-3">
+          <div class="card-body d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">Teams</div>
+              <div class="text-secondary small">Your saved teams, ready for battle.</div>
+            </div>
+            <div class="text-secondary small">
+              <span id="teamsCount">0</span> teams
+            </div>
+          </div>
+        </div>
+
+        <div id="teamsList" class="row g-3"></div>
+        <div id="teamsEmpty" class="empty-state d-none">
+          <div class="empty-icon"><i class="bi bi-people"></i></div>
+          <div class="fw-semibold">No teams yet</div>
+          <div class="text-secondary">Create a team in Team Builder.</div>
+        </div>
+      </section>
+
+      <section id="battleView" class="view d-none">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card app-card">
+              <div class="card-body">
+                <div class="fw-semibold mb-1">Battle setup</div>
+                <div class="text-secondary small mb-3">
+                  Choose two teams and simulate the match.
+                </div>
+
+                <label class="form-label small text-secondary">Team A</label>
+                <select id="teamASelect" class="form-select form-select-sm mb-3"></select>
+
+                <label class="form-label small text-secondary">Team B</label>
+                <select id="teamBSelect" class="form-select form-select-sm mb-3"></select>
+
+                <button id="btnBattle" class="btn btn-primary w-100" disabled>
+                  <i class="bi bi-lightning-charge me-1"></i>
+                  Start battle
+                </button>
+
+                <hr class="my-3" />
+                <div id="battleWinner" class="winner d-none"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            <div class="card app-card">
+              <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <div class="fw-semibold">Rounds</div>
+                  <div class="text-secondary small" id="roundsCount">0 rounds</div>
+                </div>
+
+                <div id="battleRounds" class="rounds"></div>
+
+                <div id="battleEmpty" class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-lightning-charge"></i></div>
+                  <div class="fw-semibold">No battle yet</div>
+                  <div class="text-secondary">Select two teams and start.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Edit Pokémon Modal -->
+    <div class="modal fade" id="editPokemonModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content app-modal">
+          <div class="modal-header">
+            <h5 class="modal-title">Edit Pokémon</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="row g-2">
+              <div class="col-12">
+                <label class="form-label small text-secondary">Name</label>
+                <input id="editName" class="form-control form-control-sm" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small text-secondary">Image URL</label>
+                <input
+                  id="editImage"
+                  class="form-control form-control-sm"
+                  placeholder="https://…"
+                />
+              </div>
+
+              <div class="col-6">
+                <label class="form-label small text-secondary">Power (10–100)</label>
+                <input
+                  id="editPower"
+                  type="number"
+                  class="form-control form-control-sm"
+                  min="10"
+                  max="100"
+                />
+              </div>
+
+              <div class="col-6">
+                <label class="form-label small text-secondary">Life (50–100)</label>
+                <input
+                  id="editLife"
+                  type="number"
+                  class="form-control form-control-sm"
+                  min="50"
+                  max="100"
+                />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small text-secondary">Type</label>
+                <select id="editType" class="form-select form-select-sm"></select>
+              </div>
+            </div>
+
+            <div id="editError" class="alert alert-danger py-2 mt-3 d-none"></div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button id="btnSavePokemon" class="btn btn-primary">
+              <i class="bi bi-check2 me-1"></i> Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team Detail Modal -->
+    <div class="modal fade" id="teamDetailModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content app-modal">
+          <div class="modal-header">
+            <h5 class="modal-title">Team detail</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="text-secondary small" id="teamDetailMeta"></div>
+              <span class="badge text-bg-primary-subtle border" id="teamDetailPower"></span>
+            </div>
+
+            <div id="teamDetailGrid" class="team-detail-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      defer
+    ></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
